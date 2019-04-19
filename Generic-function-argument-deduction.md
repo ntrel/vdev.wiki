@@ -29,40 +29,46 @@ Inferring the type of an argument is very common in generic code. Imagine `write
 ```rust
 fn write(v T!) {...}
 ...
-write(5) //calls write<int>
-write('hi') //calls write<string>
+write(5) // calls write<int>
+write('hi') // calls write<string>
 ```
 As the function doesn't need to refer to `T`, it could be allowed to infer the type just from the argument name:
 ```rust
-fn write(v!) {...}
+fn write(v!) {...} // same
 ```
-Function literals
+Functions as arguments
 ---
+Consider this generic function declaration:
 ```rust
-fn add(x!, y!) {return x + y} // generic function declaration
+fn add(x!, y!) {return x + y}
 ```
-Functions with argument type inference are useful to pass as a function argument. `add`'s argument types can be inferred from the `op` function parameter type it is passed to:
+Argument type inference is also useful when passing a function as a function argument. Below, `add`'s argument types can be inferred from the `op` function parameter type it is passed to:
 ```rust
 fn calculate(int a, int b, op fn(int, int)int)
 {
   return op(a, b);
 }
 ...
-x := calculate(2, 3, add) // 5
+x := calculate(2, 3, add) // passes add<int>
+assert x == 5
 ```
 For a more practical example, see the `find` example at the end.
 
+Function literals
+---
+Function literal syntax is useful when a function will only be used in one place. Here, inference can also help:
+```rust
+fn (x, y) {return x + y} // function literal
+```
+For the above literal, argument type inference is implied - no need to write `(x!, y!)`. Note that these literals are actually implemented as generic functions. Function literals can also specify the argument types so they are not generic. Then one can be assigned to a variable.
+
 Lambdas
 ---
-Function literal syntax is useful when a function will only be used in one place, so it doesn't need a name. Here, inference can also help. These expressions both mean the same:
+*Lambda* functions imply `return`:
 ```rust
-fn (x, y) {return x + y} // function literal, argument type inference is implied
-fn x! + y! // lambda
+fn x! + y! // same as above function literal
 ```
-The first is useful as it allows multiple statements. The second is a *lambda*
-function - return is implied for brevity. Note that these are actually implemented as generic functions just like `add`. For function literals it can also be possible to specify the argument types so they are not generic. Then one can be assigned to a variable.
-
-The lambda argument list is deduced from the order of use of x! and y!. If the order must be different (which I think is less common), then a function literal can be used instead.
+The lambda argument list is deduced from the order of use of x! and y!. If the order must be different (which is unusual), then a function literal can be used instead.
 
 Here's a practical example to find the portion of an array that starts with a certain value. We pass a function `pred` that returns true if the value was found. It returns a slice of the array starting with the found value.
 (For simplicity, I'm not using a generic function for `find`):
@@ -73,6 +79,6 @@ a := [1,2,3]
 b := a.find(fn e! == 2) // [2,3]
 c := a.find(fn e! * e > 5) // [3]
 ```
-Notice that for `c`, the second time `e` is used in the lambda expression, it is not written `e!`, as only the first use can have inference.
+Notice that for `c`, the second time `e` is used in the lambda expression, it does not use inference, as only the first use can have inference.
 
-There are other potential ideas for the `identifier!` inference syntax, but they should wait.
+I have other potential ideas for the `identifier!` inference syntax, but I think that's enough for now!
