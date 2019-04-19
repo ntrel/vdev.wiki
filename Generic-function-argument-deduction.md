@@ -1,6 +1,6 @@
 Generic function argument deduction
 ===
-Imagine implementing `print` as a generic function:
+Imagine if `print` was a generic function:
 ```rust
 fn print<T>(v T) {...}
 ...
@@ -37,8 +37,8 @@ fn (r Repo<T!>) find_by_id(id int) T? {...}
 Now the reader knows these are generic functions with an inferred argument T, not normal function signatures using an existing type T.
 It's useful to easily see when an argument can be inferred - the `T!` syntax makes this obvious.
 
-As the function doesn't need to refer to `T`, it could be allowed to infer the type just with `argument_name!` syntax:
+If the function doesn't need to refer to `T`, it could be allowed to infer the type just with `argument_name!` syntax:
 ```rust
 fn print(v!) {...} // same
 ```
-I have other use-cases for the `identifier!` inference syntax, but I think that's enough for now!
+[[Function literal syntax]] is another use-case for the `identifier!` inference syntax.
