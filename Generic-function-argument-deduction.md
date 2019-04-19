@@ -15,17 +15,17 @@ The problem with this is that T might be an actual type in scope, in which case 
 ```rust
 fn (r Repo<T>) find_by_id(id int) T? {...}
 ```
-Which should mean:
+This should really be:
 ```rust
 fn (r Repo<T>) find_by_id<T>(id int) T? {...}
 ```
-This can basically be called:
+The 2nd function can basically be called:
 ```rust
 repo := Repo<User>{}
 opt := repo.find_by_id(5)
 ```
 Notice that `find_by_id<User>` is inferred, because `repo` is of type `Repo<User>`.
-Again, the problem with inferring `find_by_id<T>` from `r Repo<T>` is that T might already be a valid type name. So how does someone reading the signature know if the author meant T to be an existing type or an inferred generic type argument?
+For the 1st function, the problem with inferring `find_by_id<T>` from `r Repo<T>` is that T might already be a valid type name. So how does someone reading the signature know if the author meant T to be an existing type or an inferred generic type argument?
 
 Inferred argument syntax
 ---
